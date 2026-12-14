@@ -11,25 +11,28 @@ function Overview() {
       <div className={styles.title}>
         {isMobile ? (
           <AppearTitle key="mobile-queto">
-            <h3 className="h3">The front-end developer&apos;s role </h3>
+            <h3 className="h3">El <span className="medium">código</span> resuelve</h3>
             <h3 className="h3">
-              is like a kind host, <span className="medium">ensuring</span>
+              los sistemas <span className="medium">transforman procesos,</span>
             </h3>
             <h3 className="h3">
-              visitors have a <span className="medium">smooth</span> and
+              y el software cambia <span className="medium">la forma</span> en que la gente
             </h3>
             <h3 className="h3">
-              <span className="medium">enjoyable</span> experience.
+              <span className="medium">se relaciona </span> con la tecnología.
             </h3>
           </AppearTitle>
         ) : (
           <AppearTitle key="desktop-queto">
-            <h3 className="h3">The front-end developer&apos;s role is like a</h3>
+            <h3 className="h3">El <span className="medium">código</span> resuelve, </h3>
             <h3 className="h3">
-              kind host, <span className="medium">ensuring</span> visitors have
+              <span className="medium">los sistemas </span>transforman procesos,
             </h3>
             <h3 className="h3">
-              a <span className="medium">smooth</span> and <span className="medium">enjoyable</span> experience.
+              y el software cambia <span className="medium">la forma</span> en que la gente
+            </h3>
+            <h3 className="h3">
+              <span className="medium">se relaciona </span> con la tecnología.
             </h3>
           </AppearTitle>
         )}
@@ -53,7 +56,7 @@ function Overview() {
             <h6 className="h6">rowing, and playing intense PC games to relax and recharge.</h6>
 
             <h6 className={clsx(styles.paddingTop, 'h6')}>I&apos;m looking forward to collaborating and creating something great!</h6>
-            <h6 className={clsx(styles.paddingTop, 'h6')}>Evangelos Giatsidis.</h6>
+            <h6 className={clsx(styles.paddingTop, 'h6')}>Jezahel Revelo.</h6>
           </AppearTitle>
         ) : (
           <AppearTitle key="mobile-overview">
@@ -70,7 +73,7 @@ function Overview() {
             <h6 className="h6">and recharge.</h6>
             <h6 className={clsx(styles.paddingTop, 'h6')}>I&apos;m looking forward to collaborating and creating something</h6>
             <h6 className="h6">great!</h6>
-            <h6 className={clsx(styles.paddingTop, 'h6')}>Evangelos Giatsidis.</h6>
+            <h6 className={clsx(styles.paddingTop, 'h6')}>Jezahel Revelo.</h6>
           </AppearTitle>
         )}
       </div>

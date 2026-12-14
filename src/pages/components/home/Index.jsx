@@ -85,27 +85,27 @@ function Home() {
     () =>
       !isMobile
         ? [
-            { index: 0, x: '0.00%', y: '50.00%' },
-            { index: 1, x: '16.67%', y: '0.00%' },
-            { index: 2, x: '33.34%', y: '0.00%' },
-            { index: 3, x: '50.01%', y: '0.00%' },
-            { index: 4, x: '66.68%', y: '50.00%' },
-            { index: 5, x: '83.35%', y: '50.00%' },
-            { index: 6, x: '33.34%', y: '50.00%' },
-          ]
+          { index: 0, x: '0.00%', y: '50.00%' },
+          { index: 1, x: '16.67%', y: '0.00%' },
+          { index: 2, x: '33.34%', y: '0.00%' },
+          { index: 3, x: '50.01%', y: '0.00%' },
+          { index: 4, x: '66.68%', y: '50.00%' },
+          { index: 5, x: '83.35%', y: '50.00%' },
+          { index: 6, x: '33.34%', y: '50.00%' },
+        ]
         : [
-            { index: 0, x: '0.00%', y: '0.00%' },
-            { index: 1, x: '20.00%', y: '0.00%' },
-            { index: 2, x: '60.00%', y: '0.00%' },
-            { index: 3, x: '20.00%', y: '20.00%' },
-            { index: 4, x: '80.00%', y: '20.00%' },
-            { index: 5, x: '20.00%', y: '40.00%' },
-            { index: 6, x: '60.00%', y: '40.00%' },
-            { index: 7, x: '40.00%', y: '60.00%' },
-            { index: 8, x: '80.00%', y: '60.00%' },
-            { index: 9, x: '20.00%', y: '80.00%' },
-            { index: 10, x: '60.00%', y: '80.00%' },
-          ],
+          { index: 0, x: '0.00%', y: '0.00%' },
+          { index: 1, x: '20.00%', y: '0.00%' },
+          { index: 2, x: '60.00%', y: '0.00%' },
+          { index: 3, x: '20.00%', y: '20.00%' },
+          { index: 4, x: '80.00%', y: '20.00%' },
+          { index: 5, x: '20.00%', y: '40.00%' },
+          { index: 6, x: '60.00%', y: '40.00%' },
+          { index: 7, x: '40.00%', y: '60.00%' },
+          { index: 8, x: '80.00%', y: '60.00%' },
+          { index: 9, x: '20.00%', y: '80.00%' },
+          { index: 10, x: '60.00%', y: '80.00%' },
+        ],
     [isMobile],
   );
 
@@ -225,12 +225,12 @@ function Home() {
     <section ref={rootRef} className={clsx(styles.root)}>
       <div className={clsx(styles.topContainer, 'layout-grid-inner')}>
         <div className={styles.leftContainer}>
-          <h2 className="h2">Remarkable</h2>
-          <h2 className={clsx('h2', 'bold')}>Virtual Experiences</h2>
+          <h2 className="h2">Ideas que toman</h2>
+          <h2 className={clsx('h2', 'bold')}>forma en código</h2>
         </div>
         {!isMobile && (
           <h6 className={clsx('h6', styles.rightContainer)}>
-            With years of experience, I create immersive digital environments that elevate your virtual presence. Join me in redefining digital interaction.
+            Cada gran idea deja una huella humana, y en el mundo digital, esa huella se traduce en experiencias interactivas.
           </h6>
         )}
       </div>
@@ -250,12 +250,13 @@ function Home() {
       </div>
       {isMobile && (
         <div className={styles.rightContainerMobile}>
-          <h6 className="h6"> With years of experience, I create immersive digital environments that elevate your virtual presence. Join me in redefining digital interaction.</h6>
+          <h6 className="h6">
+            Cada gran idea deja una huella humana, y en el mundo digital, esa huella se traduce en experiencias interactivas.</h6>
         </div>
       )}
 
       <div ref={infiniteTextRef} className={styles.infiniteContainer}>
-        <InfiniteText text="Scroll Down" length={5} />
+        <InfiniteText text="Desliza Lento" length={5} />
       </div>
     </section>
   );

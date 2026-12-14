@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useRef } from 'react';
+import { Fragment, memo, useCallback, useRef, useState } from 'react';
 
 import AppearByWords from '@src/components/animationComponents/appearByWords/Index';
 import AppearTitle from '@src/components/animationComponents/appearTitle/Index';
@@ -33,6 +33,15 @@ const Other = memo(({ setPortals }) => {
   const optionTitlesRef = useRef(containt.map((category) => category.options.map(() => [])));
   const windowSize = useWindowSize();
 
+  // El Canvas 3D que dibuja las MagicBall es global y se pinta por encima de toda la página
+  // (ver app.module.scss: .canvasContainer tiene z-index mayor que .main), y cada <View/> de
+  // drei recorta su render únicamente según el getBoundingClientRect() del elemento que trackea,
+  // SIN tener en cuenta ningún overflow:hidden de sus contenedores padres. Por eso, aunque el
+  // recuadro blanco (DOM) se recorte bien con CSS, la esfera en sí puede seguir dibujándose fuera
+  // de su caja (p. ej. sobre el footer) si no apagamos explícitamente su render. activeShapeIndex
+  // guarda qué categoría está realmente "activa" para poder pasar visible={false} a las demás.
+  const [activeShapeIndex, setActiveShapeIndex] = useState(null);
+
   useIsomorphicLayoutEffect(() => {
     const vw = (coef) => windowSize.width * (coef / 100);
 
@@ -61,9 +70,9 @@ const Other = memo(({ setPortals }) => {
                 start: index === 0 ? 'top-=500%' : 'top center',
                 end: 'bottom center',
                 id: `services-${index}`,
-
                 scroller: document?.querySelector('main'),
                 onEnter: () => {
+                  setActiveShapeIndex(index);
                   if (index === 0) {
                     gsap.set(shapeRef, {
                       yPercent: 0,
@@ -81,32 +90,29 @@ const Other = memo(({ setPortals }) => {
                   }
                 },
                 onLeave: () => {
-                  if (index === 2) {
-                    gsap.set(shapeRef, {
-                      yPercent: 0,
-                    });
-                  } else {
-                    gsap.to(shapeRef, {
-                      yPercent: 100,
-                      duration: 1,
-                      ease: 'power1.out',
-                    });
-                  }
+                  // Solo limpiamos si esta categoría seguía siendo la "activa": si ya entró la
+                  // siguiente, su propio onEnter ya actualizó el índice y no queremos pisarlo.
+                  setActiveShapeIndex((current) => (current === index ? null : current));
+                  gsap.to(shapeRef, {
+                    yPercent: 100,
+                    duration: 1,
+                    ease: 'power1.out',
+                  });
                 },
                 onEnterBack: () => {
-                  if (index !== 2) {
-                    gsap.set(shapeRef, {
-                      yPercent: -100,
-                      overwrite: true,
-                    });
-                    gsap.to(shapeRef, {
-                      yPercent: 0,
-                      duration: 1,
-                      ease: 'bounce.out',
-                    });
-                  }
+                  setActiveShapeIndex(index);
+                  gsap.set(shapeRef, {
+                    yPercent: -100,
+                    overwrite: true,
+                  });
+                  gsap.to(shapeRef, {
+                    yPercent: 0,
+                    duration: 1,
+                    ease: 'bounce.out',
+                  });
                 },
                 onLeaveBack: () => {
+                  setActiveShapeIndex((current) => (current === index ? null : current));
                   gsap.to(shapeRef, {
                     yPercent: 100,
                     duration: 1,
@@ -134,12 +140,11 @@ const Other = memo(({ setPortals }) => {
       gsap.to(optionTitlesRef.current[index][optionIndex], { color: '#28282b', duration: 0.35, ease: 'none' });
 
       const element = document.querySelector('main');
-      element?.classList.toggle('color-change');
-      const mainContainer = document.getElementById('mainContainer');
-      const fourthSection = mainContainer?.querySelectorAll('section')[3];
-      const thirdSection = mainContainer?.querySelectorAll('section')[2];
-      thirdSection?.classList.toggle('fill-change');
-      fourthSection?.classList.toggle('fill-change');
+      element?.classList.add('color-change');
+
+      const sections = document.getElementById('mainContainer')?.querySelectorAll('section');
+      sections?.forEach((sec) => sec.classList.add('fill-change'));
+
       setPortals((prevPortals) => {
         const existingPortal = prevPortals.findIndex((portal) => portal.title === option.title);
         if (existingPortal !== -1) {
@@ -152,21 +157,17 @@ const Other = memo(({ setPortals }) => {
         return [...prevPortals, newPortal];
       });
     }
-  }, []);
+  }, [setPortals]);
 
   const handleMouseLeave = useCallback((index, optionIndex, option) => {
     gsap.to(optionTitlesRef.current[index][optionIndex], { color: 'unset', duration: 0.35, ease: 'none' });
 
     const element = document?.querySelector('main');
+    element?.classList.remove('color-change');
 
-    element.classList.remove('color-change');
+    const sections = document.getElementById('mainContainer')?.querySelectorAll('section');
+    sections?.forEach((sec) => sec.classList.remove('fill-change'));
 
-    const mainContainer = document.getElementById('mainContainer');
-
-    const fourthSection = mainContainer.querySelectorAll('section')[3];
-    const thirdSection = mainContainer.querySelectorAll('section')[2];
-    thirdSection.classList.remove('fill-change');
-    fourthSection.classList.remove('fill-change');
     setPortals((prevPortals) => {
       const existingPortal = prevPortals.findIndex((portal) => portal.title === option.title);
       if (existingPortal === -1) {
@@ -176,14 +177,13 @@ const Other = memo(({ setPortals }) => {
       newPortals[existingPortal] = { ...newPortals[existingPortal], fadeIn: false };
       return newPortals;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [setPortals]);
 
   return (
     <section ref={rootRef} className={clsx(styles.root, 'layout-block-inner')}>
       <div className={styles.topContainer}>
         <h1 className={clsx(styles.text, 'h1')}>
-          <AppearByWords>Services</AppearByWords>
+          <AppearByWords>Servicios</AppearByWords>
         </h1>
       </div>
 
@@ -199,7 +199,13 @@ const Other = memo(({ setPortals }) => {
                     }}
                     className={styles.shape}
                   >
-                    <MagicBall isSphere color={colors[index]} text={category.smallTitle} roughness={0.4} />
+                    <MagicBall
+                      isSphere
+                      color={colors[index]}
+                      text={category.smallTitle}
+                      roughness={0.4}
+                      visible={activeShapeIndex === index}
+                    />
                   </div>
                 </div>
               ))}

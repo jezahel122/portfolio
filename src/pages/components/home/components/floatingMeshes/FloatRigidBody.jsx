@@ -15,6 +15,59 @@ const accents = ['#8A2BE2', '#FF1493', '#FFFF00', '#DC143C'];
 
 const r = THREE.MathUtils.randFloatSpread;
 
+// Crea la malla 3D de pieza de rompecabezas con pestañas, encastres y bisel suave
+function createPuzzleGeometry() {
+  const s = 0.62; // Semi-ancho base de la pieza
+  const neck = 0.14; // Ancho del cuello de la pestaña
+  const tabDepth = 0.24; // Profundidad de pestaña/encastre
+  const knobR = 0.18; // Radio de la cabeza redondeada
+
+  const shape = new THREE.Shape();
+  shape.moveTo(-s, -s);
+
+  // Borde inferior: encastre hacia adentro (blank)
+  shape.lineTo(-neck, -s);
+  shape.bezierCurveTo(-neck * 0.7, -s + tabDepth * 0.35, -knobR, -s + tabDepth * 0.35, -knobR, -s + tabDepth * 0.75);
+  shape.bezierCurveTo(-knobR, -s + tabDepth * 1.25, knobR, -s + tabDepth * 1.25, knobR, -s + tabDepth * 0.75);
+  shape.bezierCurveTo(knobR, -s + tabDepth * 0.35, neck * 0.7, -s + tabDepth * 0.35, neck, -s);
+  shape.lineTo(s, -s);
+
+  // Borde derecho: pestaña hacia afuera (tab)
+  shape.lineTo(s, -neck);
+  shape.bezierCurveTo(s + tabDepth * 0.35, -neck * 0.7, s + tabDepth * 0.35, -knobR, s + tabDepth * 0.75, -knobR);
+  shape.bezierCurveTo(s + tabDepth * 1.25, -knobR, s + tabDepth * 1.25, knobR, s + tabDepth * 0.75, knobR);
+  shape.bezierCurveTo(s + tabDepth * 0.35, knobR, s + tabDepth * 0.35, neck * 0.7, s, neck);
+  shape.lineTo(s, s);
+
+  // Borde superior: pestaña hacia afuera (tab)
+  shape.lineTo(neck, s);
+  shape.bezierCurveTo(neck * 0.7, s + tabDepth * 0.35, knobR, s + tabDepth * 0.35, knobR, s + tabDepth * 0.75);
+  shape.bezierCurveTo(knobR, s + tabDepth * 1.25, -knobR, s + tabDepth * 1.25, -knobR, s + tabDepth * 0.75);
+  shape.bezierCurveTo(-knobR, s + tabDepth * 0.35, -neck * 0.7, s + tabDepth * 0.35, -neck, s);
+  shape.lineTo(-s, s);
+
+  // Borde izquierdo: encastre hacia adentro (blank)
+  shape.lineTo(-s, neck);
+  shape.bezierCurveTo(-s + tabDepth * 0.35, neck * 0.7, -s + tabDepth * 0.35, knobR, -s + tabDepth * 0.75, knobR);
+  shape.bezierCurveTo(-s + tabDepth * 1.25, knobR, -s + tabDepth * 1.25, -knobR, -s + tabDepth * 0.75, -knobR);
+  shape.bezierCurveTo(-s + tabDepth * 0.35, -knobR, -s + tabDepth * 0.35, -neck * 0.7, -s, -neck);
+  shape.closePath();
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.34,
+    bevelEnabled: true,
+    bevelSegments: 5,
+    steps: 1,
+    bevelSize: 0.07,
+    bevelThickness: 0.08,
+    curveSegments: 24,
+  });
+
+  geometry.center();
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export default function FloatRigidBody({ totalCount, transparentCount }) {
   const apiNormal = useRef(null);
   const apiTransparent = useRef(null);
@@ -25,7 +78,7 @@ export default function FloatRigidBody({ totalCount, transparentCount }) {
 
   const normalCount = totalCount - transparentCount;
 
-  const { factors, xFactors, yFactors, zFactors, normalInstances, transparentInstances, colors } = useMemo(() => {
+  const { factors, xFactors, yFactors, zFactors, normalInstances, transparentInstances, colors, normalGeometry, transparentGeometry } = useMemo(() => {
     const factors = [];
 
     const xFactors = [];
@@ -61,7 +114,11 @@ export default function FloatRigidBody({ totalCount, transparentCount }) {
       }
     }
 
-    return { factors, xFactors, yFactors, zFactors, normalInstances, transparentInstances, colors };
+    const normalGeometry = createPuzzleGeometry();
+    normalGeometry.setAttribute('color', new THREE.InstancedBufferAttribute(colors, 3));
+    const transparentGeometry = createPuzzleGeometry();
+
+    return { factors, xFactors, yFactors, zFactors, normalInstances, transparentInstances, colors, normalGeometry, transparentGeometry };
   }, [isMobile, normalCount, totalCount]);
 
   useEffect(() => {
@@ -136,16 +193,12 @@ export default function FloatRigidBody({ totalCount, transparentCount }) {
   return (
     <>
       <InstancedRigidBodies type="dynamic" ref={apiNormal} colliders="ball" instances={normalInstances} linearDamping={50} angularDamping={50} friction={0.1}>
-        <instancedMesh dispose={null} ref={sphereRef} castShadow receiveShadow args={[null, null, normalCount]}>
-          <sphereGeometry>
-            <instancedBufferAttribute attach="attributes-color" args={[colors, 3]} />
-          </sphereGeometry>
+        <instancedMesh dispose={null} ref={sphereRef} castShadow receiveShadow geometry={normalGeometry} args={[null, null, normalCount]}>
           <meshStandardMaterial vertexColors roughness={0.5} metalness={0.2} />
         </instancedMesh>
       </InstancedRigidBodies>
       <InstancedRigidBodies type="dynamic" ref={apiTransparent} colliders="ball" instances={transparentInstances} linearDamping={50} angularDamping={50} friction={0.1}>
-        <instancedMesh dispose={null} castShadow receiveShadow args={[null, null, transparentCount]}>
-          <sphereGeometry />
+        <instancedMesh dispose={null} castShadow receiveShadow geometry={transparentGeometry} args={[null, null, transparentCount]}>
           <MeshTransmissionMaterial
             samples={10}
             transmission={1.0}

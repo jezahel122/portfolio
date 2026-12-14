@@ -1,5 +1,5 @@
 /* eslint-disable react/no-array-index-key */
-import { Fragment, memo, useCallback, useRef } from 'react';
+import { Fragment, memo, useCallback, useRef, useState } from 'react';
 
 import AppearByWords from '@src/components/animationComponents/appearByWords/Index';
 import AppearTitle from '@src/components/animationComponents/appearTitle/Index';
@@ -32,6 +32,12 @@ const Other = memo(({ setPortals }) => {
   const optionTitlesRef = useRef(containt.map((category) => category.options.map(() => [])));
   const windowSize = useWindowSize();
 
+  // Mismo motivo que en services/Other.jsx: el <Canvas> 3D es global y se pinta por encima de
+  // todo (z-index mayor que .main), y <View/> de drei solo recorta según el rect del elemento
+  // que trackea, sin respetar overflow:hidden de los contenedores padre. activeShapeIndex guarda
+  // qué cubo está realmente activo para poder apagar (visible={false}) los demás a nivel 3D.
+  const [activeShapeIndex, setActiveShapeIndex] = useState(null);
+
   useIsomorphicLayoutEffect(() => {
     const vw = (coef) => windowSize.width * (coef / 100);
 
@@ -60,9 +66,9 @@ const Other = memo(({ setPortals }) => {
                 start: index === 0 ? 'top-=500%' : 'top center',
                 end: 'bottom center',
                 id: `process-${index}`,
-
                 scroller: document?.querySelector('main'),
                 onEnter: () => {
+                  setActiveShapeIndex(index);
                   if (index === 0) {
                     gsap.set(shapeRef, {
                       xPercent: 0,
@@ -80,34 +86,31 @@ const Other = memo(({ setPortals }) => {
                   }
                 },
                 onLeave: () => {
-                  if (index === 2) {
-                    gsap.set(shapeRef, {
-                      xPercent: 0,
-                    });
-                  } else {
-                    gsap.to(shapeRef, {
-                      xPercent: 100,
-                      duration: 1,
-                      ease: 'power1.out',
-                    });
-                  }
+                  // Solo limpiamos si esta categoría seguía siendo la "activa": si ya entró la
+                  // siguiente, su propio onEnter ya actualizó el índice y no queremos pisarlo.
+                  setActiveShapeIndex((current) => (current === index ? null : current));
+                  gsap.to(shapeRef, {
+                    xPercent: -100,
+                    duration: 1,
+                    ease: 'power1.out',
+                  });
                 },
                 onEnterBack: () => {
-                  if (index !== 2) {
-                    gsap.set(shapeRef, {
-                      xPercent: -100,
-                      overwrite: true,
-                    });
-                    gsap.to(shapeRef, {
-                      xPercent: 0,
-                      duration: 1,
-                      ease: 'bounce.out',
-                    });
-                  }
+                  setActiveShapeIndex(index);
+                  gsap.set(shapeRef, {
+                    xPercent: -100,
+                    overwrite: true,
+                  });
+                  gsap.to(shapeRef, {
+                    xPercent: 0,
+                    duration: 1,
+                    ease: 'bounce.out',
+                  });
                 },
                 onLeaveBack: () => {
+                  setActiveShapeIndex((current) => (current === index ? null : current));
                   gsap.to(shapeRef, {
-                    xPercent: 100,
+                    xPercent: -100,
                     duration: 1,
                     ease: 'power1.out',
                   });
@@ -133,12 +136,11 @@ const Other = memo(({ setPortals }) => {
       gsap.to(optionTitlesRef.current[index][optionIndex], { color: '#28282b', duration: 0.35, ease: 'none' });
 
       const element = document.querySelector('main');
-      element?.classList.toggle('color-change');
-      const mainContainer = document.getElementById('mainContainer');
-      const fourthSection = mainContainer?.querySelectorAll('section')[3];
-      const thirdSection = mainContainer?.querySelectorAll('section')[2];
-      thirdSection?.classList.toggle('fill-change');
-      fourthSection?.classList.toggle('fill-change');
+      element?.classList.add('color-change');
+
+      const sections = document.getElementById('mainContainer')?.querySelectorAll('section');
+      sections?.forEach((sec) => sec.classList.add('fill-change'));
+
       setPortals((prevPortals) => {
         const existingPortal = prevPortals.findIndex((portal) => portal.title === option.title);
         if (existingPortal !== -1) {
@@ -151,21 +153,17 @@ const Other = memo(({ setPortals }) => {
         return [...prevPortals, newPortal];
       });
     }
-  }, []);
+  }, [setPortals]);
 
   const handleMouseLeave = useCallback((index, optionIndex, option) => {
     gsap.to(optionTitlesRef.current[index][optionIndex], { color: 'unset', duration: 0.35, ease: 'none' });
 
     const element = document?.querySelector('main');
+    element?.classList.remove('color-change');
 
-    element.classList.remove('color-change');
+    const sections = document.getElementById('mainContainer')?.querySelectorAll('section');
+    sections?.forEach((sec) => sec.classList.remove('fill-change'));
 
-    const mainContainer = document.getElementById('mainContainer');
-
-    const fourthSection = mainContainer.querySelectorAll('section')[3];
-    const thirdSection = mainContainer.querySelectorAll('section')[2];
-    thirdSection.classList.remove('fill-change');
-    fourthSection.classList.remove('fill-change');
     setPortals((prevPortals) => {
       const existingPortal = prevPortals.findIndex((portal) => portal.title === option.title);
       if (existingPortal === -1) {
@@ -175,13 +173,13 @@ const Other = memo(({ setPortals }) => {
       newPortals[existingPortal] = { ...newPortals[existingPortal], fadeIn: false };
       return newPortals;
     });
-  }, []);
+  }, [setPortals]);
 
   return (
     <section ref={rootRef} className={clsx(styles.root, 'layout-block-inner')}>
       <div className={styles.topContainer}>
         <h1 className={clsx(styles.text, 'h1')}>
-          <AppearByWords>Process</AppearByWords>
+          <AppearByWords>Flujo de Trabajo</AppearByWords>
         </h1>
       </div>
 
@@ -197,7 +195,13 @@ const Other = memo(({ setPortals }) => {
                     }}
                     className={styles.shape}
                   >
-                    <MagicBall isSphere={false} color={colors[index]} text={category.smallTitle} roughness={0.4} />
+                    <MagicBall
+                      isSphere={false}
+                      color={colors[index]}
+                      text={category.smallTitle}
+                      roughness={0.4}
+                      visible={activeShapeIndex === index}
+                    />
                   </div>
                 </div>
               ))}

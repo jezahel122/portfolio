@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Transition as ReactTransition, SwitchTransition } from 'react-transition-group';
 
 import Footer from '@src/components/dom/Footer';
-import PreFooter from '@src/components/dom/PreFooter';
+//import PreFooter from '@src/components/dom/PreFooter';
 import gsap from 'gsap';
 import styles from '@src/components/dom/styles/layout.module.scss';
 import { useShallow } from 'zustand/react/shallow';
@@ -229,7 +229,7 @@ function Layout({ children, layoutRef, mainRef, router }) {
         </ReactTransition>
       </SwitchTransition>
 
-      <PreFooter />
+      {/* <PreFooter /> */}
       <footer className={styles.footer}>
         <Footer />
       </footer>

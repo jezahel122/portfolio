@@ -1,18 +1,19 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import Home from '@src/pages/components/home/Index';
 import About from '@src/pages/components/about/Index';
-import Quote from '@src/pages/components/quote/Index';
-import Projects from '@src/pages/components/projects/Index';
+import Services from '@src/pages/about/components/services/Services';
 import Clients from '@src/pages/components/clients/Index';
 import CustomHead from '@src/components/dom/CustomHead';
+import ScrollThread from '@src/pages/components/ScrollThread';
+import TechWall from '@src/pages/components/techWall/Index';
 
 const seo = {
-  title: 'Giats - Frontend Developer Portfolio',
+  title: 'Jez - Frontend Developer Portfolio',
   description:
     'Self-taught front-end developer from Greece, crafting sleek and efficient web, desktop, and mobile apps. Combining creativity and technical skill to deliver innovative user-centric solutions.',
   keywords: [
-    'Giats',
-    'Evangelos Giatsidis',
+    'Jez',
+    'Jezahel Revelo',
     'Frontend',
     'Engineer',
     'Portfolio',
@@ -42,10 +43,12 @@ function Page() {
     <>
       <CustomHead {...seo} />
       <Home />
-      <About />
-      <Clients />
-      <Quote />
-      <Projects />
+      <ScrollThread>
+        <About />
+        <Clients />
+      </ScrollThread>
+      <Services />
+      <TechWall />
     </>
   );
 }

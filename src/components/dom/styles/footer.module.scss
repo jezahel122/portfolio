@@ -1,6 +1,8 @@
 @import '@src/styles/functions';
 
 .root {
+  position: relative;
+  z-index: 5;
   height: auto;
   width: 100%;
   translate: inherit !important;

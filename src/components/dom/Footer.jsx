@@ -29,7 +29,7 @@ function Footer() {
       const setupFooterAnimation = () => {
         gsap.set(footerRef.current, { height: 'auto' });
         const allSections = document.querySelectorAll('#mainContainer section');
-        if (allSections.length > 1) {
+        if (allSections.length > 2) {
           const lastSection = allSections[allSections.length - 2];
           if (footerRef.current.offsetHeight <= windowSize.height) {
             gsap.set(footerRef.current, { yPercent: -50 });
@@ -51,6 +51,8 @@ function Footer() {
           } else {
             gsap.set(footerRef.current, { transform: 'translate(0%, 0%)', height: 'auto' });
           }
+        } else {
+          gsap.set(footerRef.current, { transform: 'translate(0%, 0%)', height: '100.5svh' });
         }
       };
 
@@ -69,7 +71,7 @@ function Footer() {
     <section ref={footerRef} className={clsx(styles.root, 'layout-grid-inner')} role="contentinfo">
       <div style={{ gridColumn: isMobile ? '1 / 3' : '1 / 5' }} className={styles.linksContainer}>
         <AppearTitle isFooter>
-          <h6 className={clsx(styles.title, 'h6')}>Sitemap</h6>
+          <h6 className={clsx(styles.title, 'h6')}>Mapa del sitio</h6>
           {menuLinks.slice(0, -1).map((link) => (
             <div key={link.title} className={styles.linkTextContainer}>
               <LinkText className={styles.linkText} title={link.title} href={link.href}>
@@ -93,11 +95,14 @@ function Footer() {
       </div>
       <div className={styles.emailContaineer}>
         <AppearTitle isFooter>
-          <h4 className={clsx(styles.workWithMe, 'h4')}>Work With Me:</h4>
+          <h4 className={clsx(styles.workWithMe, 'h4')}>Trabaja conmigo:</h4>
           <div>
             <div className={styles.link}>
-              <Link aria-label="Send email" scroll={false} href="mailto:vaggelisgiats@gmail.com">
-                <h4 className={clsx(styles.email, 'h4')}>vaggelisgiats@gmail.com</h4>
+              <Link aria-label="Send email" scroll={false}
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=revelojezahel5@gmail.com"
+                target="_blank" rel="noopener noreferrer"
+              >
+                <h4 className={clsx(styles.email, 'h4')}>revelojezahel5@gmail.com</h4>
               </Link>
               {/* class="link__graphic link__graphic--slide" */}
               <svg className={clsx(styles.linkGraphic)} width="300%" height="100%" viewBox="0 0 1200 60" preserveAspectRatio="none">
@@ -110,28 +115,28 @@ function Footer() {
 
       <div className={styles.middleContainer} style={{ gridColumn: '1 / 9' }}>
         <AppearTitle isFooter>
-          <div className="p-x">Based in Thessaloniki, Greece</div>
+          <div className="p-x">Hecho en Quito, Ecuador</div>
           <div className={clsx('p-x', styles.middleText)}>
-            Current Time: <Time />
+            Hora Actual: <Time />
           </div>
         </AppearTitle>
       </div>
 
       <div className={styles.middleContainer} style={{ gridColumn: '9 / 13' }}>
         <AppearTitle isFooter>
-          <div className="p-x">Availability</div>
-          <div className={clsx('p-x', styles.middleText)}>Currently available for limited projects</div>
+          <div className="p-x">Actualmente</div>
+          <div className={clsx('p-x', styles.middleText)}>Estudiante de Desarrollo de Software | Tercer nivel</div>
         </AppearTitle>
       </div>
       <div className={styles.middleContainer} style={{ gridColumn: '13 / 17', textAlign: isMobile ? 'left' : 'right' }}>
         <AppearTitle isFooter>
-          <div className="p-x">© 2025 · Evangelos Giatsidis</div>
+          <div className="p-x">© 2026 · Jezahel Revelo</div>
           <div className={clsx('p-x', styles.middleText)}>All Rights Reserved</div>
         </AppearTitle>
       </div>
 
       <div className={styles.giats}>
-        <span>GIATS</span>
+        <span>JEZ</span>
       </div>
       <div className={styles.goToTop}>
         <GoTop />

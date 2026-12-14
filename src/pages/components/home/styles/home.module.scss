@@ -56,7 +56,6 @@
     height: 1px;
     width: 100%;
     box-shadow: 0 0 0 1vw var(--white);
-
     border-radius: var(--layout-columns-gap);
 
     @include mobile {
@@ -67,6 +66,7 @@
       box-shadow: 0 0 0 2vw var(--white);
       border-radius: calc(var(--layout-columns-gap) * 0.5);
     }
+
     .svgWrapper {
       width: 100.1%;
       height: 100%;

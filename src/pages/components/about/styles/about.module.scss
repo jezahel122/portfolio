@@ -57,14 +57,16 @@
       }
     }
     .imageContainer {
-      height: 53vw;
+      height: 64vw; // Ajusta este valor (ej. 40vw, 45vw, 53vw) según el alto que desees
       position: relative;
-      grid-column: 9 / 17;
+      grid-column: 9 / 17; // Cambiado de 9/17 a 8/17 para darle más ancho (puedes probar 7/17 si lo quieres aún más ancho)
       @include mobile {
         height: 110vw;
         grid-column: 1 / 7;
       }
       > img {
+        object-fit: cover; // Evita que la foto se estire o deforme
+        object-position: center top; // Centra la foto priorizando tu rostro/parte superior
         @include mobile {
           border-radius: calc(var(--layout-columns-gap) * 0.5);
         }

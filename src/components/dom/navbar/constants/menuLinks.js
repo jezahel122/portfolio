@@ -1,19 +1,8 @@
 const menuLinks = [
-  {
-    title: 'Home',
-    href: '/',
-  },
-  {
-    title: 'About me',
-    href: '/about',
-  },
-  {
-    title: 'Projects',
-    href: '/projects',
-  },
-  {
-    title: 'Contact',
-    href: undefined,
-  },
+  { title: 'Home', href: '/', },
+  { title: 'Acerca de mí', href: '/about', },
+  { title: 'Servicios', href: '/services', },
+  { title: 'Contacto', href: undefined, }
+
 ];
 export default menuLinks;

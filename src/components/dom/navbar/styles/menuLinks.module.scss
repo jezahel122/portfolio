@@ -76,7 +76,7 @@
 
   &:nth-child(1) {
     &::before {
-      content: 'Sitemap';
+      content: 'Mapa del Sitio';
 
       font-weight: 700;
       margin-bottom: var(--layout-columns-gap);
@@ -87,7 +87,7 @@
     counter-reset: menulist2 4;
     &::before {
       font-weight: 700;
-      content: 'Selected Projects';
+      content: 'Servicios';
 
       margin-bottom: var(--layout-columns-gap);
     }
@@ -101,7 +101,7 @@
   &:nth-child(4) {
     &::before {
       font-weight: 700;
-      content: 'Follow Us';
+      content: 'Follow Me';
       margin-bottom: var(--layout-columns-gap);
     }
   }

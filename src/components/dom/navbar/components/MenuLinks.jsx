@@ -156,8 +156,8 @@ function MenuLinks() {
             }}
             className={styles.menuListItem}
           >
-            <Link aria-label="Send email" scroll={false} href="mailto:vaggelisgiats@gmail.com">
-              <span>GET IN TOUCH</span>
+            <Link aria-label="Send email" scroll={false} href="mailto:revelojezahel5@gmail.com">
+              <span>CONTÁCTAME</span>
             </Link>
           </div>
         </div>
